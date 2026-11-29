@@ -48,6 +48,9 @@ class MonthlyParticipationNotifier extends Notifier<MonthlyParticipation> {
 
   void recordManualUpload() =>
       state = state.copyWith(manualUploads: state.manualUploads + 1);
+
+  void recordEcoAgentOnlineDay() =>
+      state = state.copyWith(ecoAgentOnlineDays: state.ecoAgentOnlineDays + 1);
 }
 
 final monthlyParticipationProvider =
@@ -55,23 +58,18 @@ final monthlyParticipationProvider =
       MonthlyParticipationNotifier.new,
     );
 
-/// 本月綜合參與分
-final monthlyParticipationScoreProvider = Provider<int>((ref) {
-  final p = ref.watch(monthlyParticipationProvider);
-  return ref
-      .watch(gamificationConfigProvider)
-      .participationScore(
-        attributions: p.attributions,
-        ecoAgentOnlineDays: p.ecoAgentOnlineDays,
-        manualUploads: p.manualUploads,
-      );
-});
-
-/// 本月預計發放碳幣（依參與分換算，示意）
+/// 本月預計發放碳幣（依綜合參與分換算，示意）。
+///
+/// 刻意直接 watch 來源 provider，不串接另一個衍生 provider：Riverpod 3 在
+/// 頁面被其他路由蓋住時會暫停訂閱、回來時於 build 中恢復，衍生之上再衍生
+/// 會在 build 期間觸發刷新而 assert（setState() called during build）。
 final projectedMonthlyCarbonCoinsProvider = Provider<int>((ref) {
-  final score = ref.watch(monthlyParticipationScoreProvider);
-  final perCoin = ref
-      .watch(gamificationConfigProvider)
-      .participationScorePerCarbonCoin;
-  return score ~/ perCoin;
+  final p = ref.watch(monthlyParticipationProvider);
+  final config = ref.watch(gamificationConfigProvider);
+  final score = config.participationScore(
+    attributions: p.attributions,
+    ecoAgentOnlineDays: p.ecoAgentOnlineDays,
+    manualUploads: p.manualUploads,
+  );
+  return score ~/ config.participationScorePerCarbonCoin;
 });

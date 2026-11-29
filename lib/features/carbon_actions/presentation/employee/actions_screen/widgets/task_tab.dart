@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
+import '../../../../models/action_task.dart';
 import '../../../../providers/action_tasks_provider.dart';
+import '../../paper_upload/paper_upload_page.dart';
 import 'action_category_selector.dart';
 import 'action_task_card.dart';
 import 'action_task_stats_card.dart';
 
-/// i減碳「任務」分頁：統計卡、類別選擇器與任務列表
+/// i減碳「任務」分頁：統計卡、類別選擇器與參與任務列表
 class TaskTab extends ConsumerWidget {
   const TaskTab({super.key});
 
@@ -28,7 +30,10 @@ class TaskTab extends ConsumerWidget {
         const SliverToBoxAdapter(child: ActionCategorySelector()),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
         if (tasks.isEmpty)
-          SliverFillRemaining(hasScrollBody: false, child: _EmptyCategoryHint())
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: _EmptyCategoryHint(),
+          )
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -51,7 +56,7 @@ class TaskTab extends ConsumerWidget {
     );
   }
 
-  void _showTaskExplanation(BuildContext context, dynamic task) {
+  void _showTaskExplanation(BuildContext context, ActionTask task) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -68,7 +73,7 @@ class TaskTab extends ConsumerWidget {
                   ),
                 ),
                 child: Icon(
-                  _getIconData(task.icon),
+                  actionTaskIcon(task.icon),
                   color: AppColors.greenAccent,
                 ),
               ),
@@ -109,20 +114,14 @@ class TaskTab extends ConsumerWidget {
                     _RewardColumn(
                       icon: Icons.local_fire_department,
                       label: '經驗值',
-                      value: '${task.exp}',
+                      value: '+${task.exp}',
                       color: AppColors.gold,
                     ),
                     _RewardColumn(
-                      icon: Icons.monetization_on,
-                      label: '遊戲幣',
-                      value: '${task.coins}',
+                      icon: Icons.stars_rounded,
+                      label: '點數',
+                      value: '+${task.points}',
                       color: AppColors.greenAccent,
-                    ),
-                    _RewardColumn(
-                      icon: Icons.eco_outlined,
-                      label: 'CO₂',
-                      value: '${task.co2ReductionKg} kg',
-                      color: AppColors.starbucksGreen,
                     ),
                   ],
                 ),
@@ -143,40 +142,22 @@ class TaskTab extends ConsumerWidget {
     );
   }
 
-  void _handleTaskAction(BuildContext context, dynamic task) {
-    if (!task.isNavigable) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('此功能正在開發中，敬請期待')));
-      return;
+  void _handleTaskAction(BuildContext context, ActionTask task) {
+    switch (task.interaction) {
+      case TaskInteraction.scan:
+        Navigator.pushNamed(
+          context,
+          '/scan',
+          arguments: {'taskTitle': task.title, 'taskId': task.id},
+        );
+      case TaskInteraction.manualUpload:
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => PaperUploadPage(task: task)));
+      case TaskInteraction.uptimeProgress:
+      case TaskInteraction.cloudTrash:
+        break; // 由 Eco-Agent 上傳自動完成，無按鈕
     }
-
-    if (task.navigationRoute == '/scan') {
-      Navigator.pushNamed(
-        context,
-        '/scan',
-        arguments: {'taskTitle': task.title, 'taskId': task.id},
-      );
-    }
-  }
-
-  IconData _getIconData(String iconName) {
-    final iconMap = {
-      'flight_takeoff': Icons.flight_takeoff,
-      'elevator': Icons.elevator,
-      'delete_outline': Icons.delete_outline,
-      'restaurant': Icons.restaurant,
-      'description': Icons.description,
-      'directions_bus': Icons.directions_bus,
-      'two_wheeler': Icons.two_wheeler,
-      'directions_walk': Icons.directions_walk,
-      'recycling': Icons.recycling,
-      'local_drink': Icons.local_drink,
-      'shopping_bag': Icons.shopping_bag,
-      'lightbulb': Icons.lightbulb,
-      'ac_unit': Icons.ac_unit,
-    };
-    return iconMap[iconName] ?? Icons.task;
   }
 }
 
@@ -219,6 +200,8 @@ class _RewardColumn extends StatelessWidget {
 }
 
 class _EmptyCategoryHint extends ConsumerWidget {
+  const _EmptyCategoryHint();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final category = ref.watch(selectedActionTaskCategoryProvider);
@@ -229,7 +212,7 @@ class _EmptyCategoryHint extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.inbox_outlined,
               size: 48,
               color: AppColors.textSecondary,

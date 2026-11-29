@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
@@ -11,17 +12,26 @@ import 'widgets/recent_uploads_panel.dart';
 import 'widgets/scan_viewfinder.dart';
 import 'widgets/receipt_confirmation_dialog.dart';
 import 'package:eco_sensing_app/features/carbon_actions/data/trash_session_repository.dart';
+import 'package:eco_sensing_app/features/carbon_actions/models/action_task.dart';
+import 'package:eco_sensing_app/features/carbon_actions/providers/action_tasks_provider.dart';
 import 'widgets/trash_session_dialog.dart';
 import 'package:eco_sensing_app/features/device_binding/presentation/bind_computer_scan_page.dart';
 
-class ScanPage extends StatefulWidget {
+class ScanPage extends ConsumerStatefulWidget {
   const ScanPage({super.key});
 
   @override
-  State<ScanPage> createState() => _ScanPageState();
+  ConsumerState<ScanPage> createState() => _ScanPageState();
 }
 
-class _ScanPageState extends State<ScanPage> {
+class _ScanPageState extends ConsumerState<ScanPage> {
+  /// 差旅單據上傳對應 i減碳「掃描登錄出差」任務
+  static const _travelTaskId = 2;
+
+  ActionTask get _travelTask => ref
+      .read(availableActionTasksProvider)
+      .firstWhere((t) => t.id == _travelTaskId);
+
   File? _selectedImage;
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -127,8 +137,8 @@ class _ScanPageState extends State<ScanPage> {
       'distanceKm': null,
       'totalFee': 1424.00,
       'estimatedCarbon': 30.5,
-      'experience': 30,
-      'coin': 1,
+      'experience': _travelTask.exp,
+      'points': _travelTask.points,
     };
 
     showDialog(
@@ -142,7 +152,7 @@ class _ScanPageState extends State<ScanPage> {
         totalFee: mockReceiptData['totalFee'] as double,
         estimatedCarbonFootprint: mockReceiptData['estimatedCarbon'] as double,
         experienceGain: mockReceiptData['experience'] as int,
-        coinGain: mockReceiptData['coin'] as int,
+        pointsGain: mockReceiptData['points'] as int,
         onConfirm: _handleReceiptConfirmation,
         onCancel: () {
           setState(() => _selectedImage = null);
@@ -188,17 +198,19 @@ class _ScanPageState extends State<ScanPage> {
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
-    // 這裡直接模擬辨識完成並獲得獎勵，實際應該等後端回傳結果後再更新
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('AI 辨識完成，已獲得 30 經驗值和 1 碳幣')));
+    // 這裡直接模擬辨識完成並發放獎勵，實際應該等後端回傳結果後再更新
+    final task = _travelTask;
+    ref.read(completedActionTasksProvider.notifier).completeTask(task);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('AI 辨識完成，已獲得 ${task.exp} EXP 和 ${task.points} 點')),
+    );
 
     setState(() {
       _recentUploads = [
         RecentUploadRecord(
           title: receiptType,
           timeLabel: '剛剛',
-          detail: '+30 EXP',
+          detail: '+${task.exp} EXP・+${task.points} 點',
           status: UploadRecordStatus.completed,
           expGain: experience,
           co2Kg: estimatedCarbon,

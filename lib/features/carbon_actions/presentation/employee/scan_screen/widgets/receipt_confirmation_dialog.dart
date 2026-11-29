@@ -13,7 +13,7 @@ class ReceiptConfirmationDialog extends StatefulWidget {
   final double totalFee;
   final double estimatedCarbonFootprint;
   final int experienceGain;
-  final int coinGain;
+  final int pointsGain;
   final Function(Map<String, dynamic> editedData) onConfirm;
   final VoidCallback onCancel;
 
@@ -27,7 +27,7 @@ class ReceiptConfirmationDialog extends StatefulWidget {
     required this.totalFee,
     required this.estimatedCarbonFootprint,
     required this.experienceGain,
-    required this.coinGain,
+    required this.pointsGain,
     required this.onConfirm,
     required this.onCancel,
   });
@@ -118,7 +118,7 @@ class _ReceiptConfirmationDialogState extends State<ReceiptConfirmationDialog> {
       'totalFee': double.tryParse(_totalFeeController.text) ?? widget.totalFee,
       'estimatedCarbon': widget.estimatedCarbonFootprint,
       'experience': widget.experienceGain,
-      'coin': widget.coinGain,
+      'points': widget.pointsGain,
     };
     Navigator.pop(context);
     widget.onConfirm(editedData);
@@ -227,7 +227,7 @@ class _ReceiptConfirmationDialogState extends State<ReceiptConfirmationDialog> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${widget.coinGain} 碳幣',
+                '${widget.pointsGain} 點',
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),
