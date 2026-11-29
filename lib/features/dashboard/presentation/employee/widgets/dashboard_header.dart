@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/core/widgets/app_card.dart';
+import 'package:eco_sensing_app/features/gamification/providers/wallet_provider.dart';
 import '../../../../user/providers/current_user_provider.dart';
 
 class DashboardHeader extends ConsumerWidget {
@@ -12,6 +13,8 @@ class DashboardHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(currentUserProvider);
+    final level = ref.watch(userLevelProvider).level;
+    final carbonCoins = ref.watch(walletProvider.select((w) => w.carbonCoins));
 
     return AppCard(
       child: Row(
@@ -57,7 +60,7 @@ class DashboardHeader extends ConsumerWidget {
               _buildInfoTile(
                 icon: Icons.star_rounded,
                 label: 'Lv.',
-                value: userProfile.level.toString(),
+                value: level.toString(),
                 accentColor: AppColors.gold,
                 context: context,
               ),
@@ -65,7 +68,7 @@ class DashboardHeader extends ConsumerWidget {
               _buildInfoTile(
                 icon: Icons.eco_outlined,
                 label: '碳幣',
-                value: userProfile.tokens.toString(),
+                value: carbonCoins.toString(),
                 accentColor: AppColors.greenAccent,
                 context: context,
               ),
@@ -101,9 +104,9 @@ class DashboardHeader extends ConsumerWidget {
           const SizedBox(width: 4),
           Text(
             value,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: accentColor,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: accentColor),
           ),
         ],
       ),

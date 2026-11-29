@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:eco_sensing_app/features/gamification/providers/wallet_provider.dart';
+import '../../../../user/models/user_profile.dart';
 import '../../../../user/providers/current_user_provider.dart';
 
 class DashboardHeader extends ConsumerWidget {
@@ -10,6 +12,8 @@ class DashboardHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(currentUserProvider); // 從 provider 獲取用戶資料
+    final level = ref.watch(userLevelProvider).level;
+    final carbonCoins = ref.watch(walletProvider.select((w) => w.carbonCoins));
 
     return Column(
       children: [
@@ -30,7 +34,12 @@ class DashboardHeader extends ConsumerWidget {
           child: Column(
             children: [
               // 用戶信息區塊
-              _buildUserInfoCard(context, userProfile: userProfile),
+              _buildUserInfoCard(
+                context,
+                userProfile: userProfile,
+                level: level,
+                carbonCoins: carbonCoins,
+              ),
             ],
           ),
         ),
@@ -39,7 +48,12 @@ class DashboardHeader extends ConsumerWidget {
   }
 
   // 用戶信息卡片
-  Widget _buildUserInfoCard(BuildContext context, {required userProfile}) {
+  Widget _buildUserInfoCard(
+    BuildContext context, {
+    required UserProfile userProfile,
+    required int level,
+    required int carbonCoins,
+  }) {
     return Container(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -90,7 +104,7 @@ class DashboardHeader extends ConsumerWidget {
                     child: _buildInfoTile(
                       icon: Icons.star,
                       label: 'Lv.',
-                      value: userProfile.level.toString(), // 從 userProfile 獲取等級
+                      value: level.toString(),
                       backgroundColor: Colors.amber,
                       context: context,
                     ),
@@ -100,8 +114,7 @@ class DashboardHeader extends ConsumerWidget {
                     child: _buildInfoTile(
                       icon: Icons.eco_outlined,
                       label: '碳幣',
-                      value: userProfile.tokens
-                          .toString(), // 從 userProfile 獲取碳幣數量
+                      value: carbonCoins.toString(),
                       backgroundColor: Colors.green,
                       context: context,
                     ),

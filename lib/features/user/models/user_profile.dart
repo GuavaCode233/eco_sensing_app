@@ -7,9 +7,7 @@ class UserProfile {
   final String phone;
   final String company; // 所屬公司（鎖定，不可修改）
   final String department; // 所屬部門（鎖定，不可修改）
-  final int level; // 目前等級
-  final int totalExp; // 總經驗值
-  final int tokens; // 已獲得獎勵貨幣
+  final int totalExp; // 累計經驗值（等級由此推算，見 userLevelProvider）
 
   UserProfile({
     required this.displayName,
@@ -19,9 +17,7 @@ class UserProfile {
     required this.phone,
     required this.company,
     required this.department,
-    required this.level,
     required this.totalExp,
-    required this.tokens,
   });
 
   /// 從 JSON 創建實例
@@ -34,9 +30,7 @@ class UserProfile {
       phone: json['phone'] as String,
       company: json['company'] as String,
       department: json['department'] as String,
-      level: json['level'] as int,
       totalExp: json['totalExp'] as int,
-      tokens: json['tokens'] as int,
     );
   }
 
@@ -49,9 +43,7 @@ class UserProfile {
     'phone': phone,
     'company': company,
     'department': department,
-    'level': level,
     'totalExp': totalExp,
-    'tokens': tokens,
   };
 
   /// 複製用戶資料並修改特定屬性
@@ -63,9 +55,7 @@ class UserProfile {
     String? phone,
     String? company,
     String? department,
-    int? level,
     int? totalExp,
-    int? tokens,
   }) {
     return UserProfile(
       displayName: displayName ?? this.displayName,
@@ -75,9 +65,7 @@ class UserProfile {
       phone: phone ?? this.phone,
       company: company ?? this.company,
       department: department ?? this.department,
-      level: level ?? this.level,
       totalExp: totalExp ?? this.totalExp,
-      tokens: tokens ?? this.tokens,
     );
   }
 }

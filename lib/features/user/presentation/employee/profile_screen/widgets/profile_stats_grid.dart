@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
-import 'package:eco_sensing_app/features/gamification/providers/game_config_provider.dart';
+import 'package:eco_sensing_app/features/gamification/providers/wallet_provider.dart';
 import 'package:eco_sensing_app/features/gamification/providers/rankings_provider.dart';
 import '../../../../providers/current_user_provider.dart';
 
@@ -13,20 +13,18 @@ class ProfileStatsGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final expPerLevel = ref.watch(expPerLevelProvider);
+    final level = ref.watch(userLevelProvider);
+    final carbonCoins = ref.watch(walletProvider.select((w) => w.carbonCoins));
     final ranking = ref.watch(currentUserRankingProvider);
-    final progress = (user.totalExp / expPerLevel).clamp(0.0, 1.0);
-    final nextLevel = user.level + 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '等級與獎勵',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         Row(
@@ -34,7 +32,7 @@ class ProfileStatsGrid extends ConsumerWidget {
             Expanded(
               child: _StatTile(
                 label: '目前等級',
-                value: 'Lv.${user.level}',
+                value: 'Lv.${level.level}',
                 bgColor: AppColors.greenAccent.withValues(alpha: 0.12),
                 borderColor: AppColors.greenAccent.withValues(alpha: 0.25),
                 valueColor: AppColors.starbucksGreen,
@@ -43,8 +41,8 @@ class ProfileStatsGrid extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _StatTile(
-                label: '獎勵貨幣',
-                value: '${user.tokens}',
+                label: '碳幣',
+                value: '$carbonCoins',
                 bgColor: AppColors.starbucksGreen.withValues(alpha: 0.1),
                 borderColor: AppColors.starbucksGreen.withValues(alpha: 0.22),
                 valueColor: AppColors.greenAccent,
@@ -57,10 +55,10 @@ class ProfileStatsGrid extends ConsumerWidget {
           children: [
             Expanded(
               child: _ExpStatTile(
-                exp: user.totalExp,
-                expPerLevel: expPerLevel,
-                nextLevel: nextLevel,
-                progress: progress,
+                exp: level.expIntoLevel,
+                expPerLevel: level.expPerLevel,
+                nextLevel: level.level + 1,
+                progress: level.progress,
               ),
             ),
             const SizedBox(width: 10),
@@ -148,7 +146,9 @@ class _ExpStatTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.greenUplift.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppDecorations.cardRadius),
-        border: Border.all(color: AppColors.greenUplift.withValues(alpha: 0.22)),
+        border: Border.all(
+          color: AppColors.greenUplift.withValues(alpha: 0.22),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
