@@ -15,6 +15,7 @@ class GamificationConfig {
     this.weightAttribution = 1,
     this.weightEcoAgentOnlineDay = 2,
     this.weightManualUpload = 1,
+    this.participationScorePerCarbonCoin = 2,
   });
 
   /// 每級所需 EXP
@@ -42,6 +43,9 @@ class GamificationConfig {
   final int weightAttribution; // 歸戶筆數
   final int weightEcoAgentOnlineDay; // Eco-Agent 在線天數
   final int weightManualUpload; // 手動上傳次數
+
+  /// 月結算：每多少綜合參與分發 1 碳幣（依參與量發放，2.1 [D2]）
+  final int participationScorePerCarbonCoin;
 
   /// 由累計 EXP 推算等級（Lv.1 起算）
   int levelForExp(int totalExp) => (totalExp ~/ expPerLevel) + 1;
