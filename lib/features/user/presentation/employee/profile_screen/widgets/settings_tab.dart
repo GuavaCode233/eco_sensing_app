@@ -5,6 +5,7 @@ import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/core/utils/auth_storage.dart';
 import 'package:eco_sensing_app/features/auth/login_screen.dart';
+import 'package:eco_sensing_app/features/device_binding/presentation/my_devices_page.dart';
 import '../../../../providers/current_user_provider.dart';
 
 class SettingsTab extends ConsumerStatefulWidget {
@@ -143,6 +144,16 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
           _SettingsBlock(
             title: '帳戶',
             children: [
+              _buildActionTile(
+                icon: Icons.computer_outlined,
+                iconColor: SettingsTab._settingsGreen,
+                title: '我的裝置',
+                subtitle: '管理已綁定 Eco-Agent 的電腦',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyDevicesPage()),
+                ),
+              ),
+              const _SectionDivider(),
               _buildActionTile(
                 icon: Icons.share_outlined,
                 iconColor: SettingsTab._settingsGreen,

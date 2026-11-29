@@ -12,6 +12,7 @@ import 'widgets/scan_viewfinder.dart';
 import 'widgets/receipt_confirmation_dialog.dart';
 import 'package:eco_sensing_app/features/carbon_actions/data/trash_session_repository.dart';
 import 'widgets/trash_session_dialog.dart';
+import 'package:eco_sensing_app/features/device_binding/presentation/bind_computer_scan_page.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -224,6 +225,12 @@ class _ScanPageState extends State<ScanPage> {
     );
   }
 
+  void _openBindComputer() {
+    Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const BindComputerScanPage()),
+    );
+  }
+
   void _showViewAllUploads() {
     ScaffoldMessenger.of(
       context,
@@ -279,6 +286,30 @@ class _ScanPageState extends State<ScanPage> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 16),
+                  Card(
+                    elevation: 0,
+                    margin: EdgeInsets.zero,
+                    color: AppColors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppDecorations.cardRadius,
+                      ),
+                    ),
+                    child: ListTile(
+                      onTap: _openBindComputer,
+                      leading: const Icon(
+                        Icons.computer_outlined,
+                        color: AppColors.greenAccent,
+                      ),
+                      title: const Text(
+                        '綁定電腦',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: const Text('掃描 Eco-Agent 顯示的 QR Code'),
+                      trailing: const Icon(Icons.chevron_right),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   RecentUploadsPanel(
                     records: _recentUploads,
