@@ -16,6 +16,7 @@ class DashboardHeader extends ConsumerWidget {
     final userProfile = ref.watch(currentUserProvider);
     final level = ref.watch(userLevelProvider).level;
     final carbonCoins = ref.watch(walletProvider.select((w) => w.carbonCoins));
+    final points = ref.watch(walletProvider.select((w) => w.points));
 
     return AppCard(
       child: Row(
@@ -68,12 +69,25 @@ class DashboardHeader extends ConsumerWidget {
                 context: context,
               ),
               const SizedBox(height: 8),
-              _buildInfoTile(
-                icon: Icons.eco_outlined,
-                label: '碳幣',
-                value: carbonCoins.toString(),
-                accentColor: AppColors.greenAccent,
-                context: context,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildInfoTile(
+                    icon: Icons.stars_rounded,
+                    label: '點數',
+                    value: points.toString(),
+                    accentColor: AppColors.gold,
+                    context: context,
+                  ),
+                  const SizedBox(width: 6),
+                  _buildInfoTile(
+                    icon: Icons.eco_outlined,
+                    label: '碳幣',
+                    value: carbonCoins.toString(),
+                    accentColor: AppColors.greenAccent,
+                    context: context,
+                  ),
+                ],
               ),
             ],
           ),

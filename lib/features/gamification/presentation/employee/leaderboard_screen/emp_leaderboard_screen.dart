@@ -16,9 +16,8 @@ class LeaderboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bottomInset = MediaQuery.of(context).padding.bottom +
-        kBottomNavigationBarHeight +
-        24;
+    final bottomInset =
+        MediaQuery.of(context).padding.bottom + kBottomNavigationBarHeight + 24;
 
     return Scaffold(
       backgroundColor: AppColors.neutralWarm,
@@ -47,7 +46,7 @@ class LeaderboardPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '與同事一起競逐減碳排名',
+                    '與同事一起提升參與',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.white.withValues(alpha: 0.78),
                     ),

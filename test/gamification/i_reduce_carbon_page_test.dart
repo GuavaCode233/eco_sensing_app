@@ -45,10 +45,10 @@ void main() {
     expect(find.text('任務'), findsOneWidget);
   });
 
-  // 舊版 RewardCard 的大字碳排數值在測試字型（Ahem，每字等寬方塊）下會溢出，
-  // 實機字型不會；該區塊於 P5 改版移除。此處用寬畫面只驗證按鈕開啟彈窗。
-  testWidgets('本月結算 button opens the settlement dialog', (tester) async {
-    tester.view.physicalSize = const Size(800, 1200);
+  testWidgets('本月結算 button opens the participation settlement dialog', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -61,5 +61,8 @@ void main() {
     await tester.tap(find.text('本月結算'));
     await settle(tester);
     expect(find.byType(RewardCard), findsOneWidget);
+    expect(find.text('各模組參與明細'), findsOneWidget);
+    expect(find.textContaining('kg CO₂e'), findsNothing);
+    expect(find.textContaining('12.5%'), findsNothing);
   });
 }

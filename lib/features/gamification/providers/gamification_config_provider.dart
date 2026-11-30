@@ -16,6 +16,9 @@ class GamificationConfig {
     this.weightEcoAgentOnlineDay = 2,
     this.weightManualUpload = 1,
     this.participationScorePerCarbonCoin = 2,
+    this.leaderboardRewardPoints = const [300, 200, 100],
+    this.sharePoints = 10,
+    this.shareDailyLimit = 3,
   });
 
   /// 每級所需 EXP
@@ -46,6 +49,15 @@ class GamificationConfig {
 
   /// 月結算：每多少綜合參與分發 1 碳幣（依參與量發放，2.1 [D2]）
   final int participationScorePerCarbonCoin;
+
+  /// 排行榜前三名獎勵點數（依名次）
+  final List<int> leaderboardRewardPoints;
+
+  /// 每次分享獲得的點數
+  final int sharePoints;
+
+  /// 每日分享獎勵次數上限
+  final int shareDailyLimit;
 
   /// 由累計 EXP 推算等級（Lv.1 起算）
   int levelForExp(int totalExp) => (totalExp ~/ expPerLevel) + 1;

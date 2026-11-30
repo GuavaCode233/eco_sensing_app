@@ -15,7 +15,10 @@ class ProfileStatsGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final level = ref.watch(userLevelProvider);
     final carbonCoins = ref.watch(walletProvider.select((w) => w.carbonCoins));
-    final ranking = ref.watch(currentUserRankingProvider);
+    final department = ref.watch(selectedDepartmentProvider);
+    final ranking = currentUserIn(
+      ref.watch(departmentRankingsProvider(department)),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

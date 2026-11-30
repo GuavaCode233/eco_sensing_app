@@ -103,7 +103,7 @@ class CompletedActionTasksNotifier extends Notifier<Set<int>> {
     final participation = ref.read(monthlyParticipationProvider.notifier);
     switch (task.participation) {
       case ParticipationKind.attribution:
-        participation.recordAttribution();
+        participation.recordAttribution(task.category);
       case ParticipationKind.ecoAgentOnline:
         participation.recordEcoAgentOnlineDay();
       case ParticipationKind.manualUpload:

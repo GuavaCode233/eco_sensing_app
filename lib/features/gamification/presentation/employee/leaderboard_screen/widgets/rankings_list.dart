@@ -14,7 +14,6 @@ class RankingsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final department = ref.watch(selectedDepartmentProvider);
     final rankings = ref.watch(departmentRankingsProvider(department));
-    final metric = getDepartmentMetric(department);
     final rest = rankings.where((e) => e.rank > 3).toList();
 
     if (rest.isEmpty) {
@@ -28,23 +27,16 @@ class RankingsList extends ConsumerWidget {
       itemCount: rest.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        return _RankingRow(
-          ranking: rest[index],
-          metric: metric,
-        );
+        return _RankingRow(ranking: rest[index]);
       },
     );
   }
 }
 
 class _RankingRow extends StatelessWidget {
-  const _RankingRow({
-    required this.ranking,
-    required this.metric,
-  });
+  const _RankingRow({required this.ranking});
 
   final RankingEntry ranking;
-  final DepartmentMetric metric;
 
   @override
   Widget build(BuildContext context) {
@@ -88,15 +80,29 @@ class _RankingRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              ranking.name,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ranking.name,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '歸戶 ${ranking.attributions}・在線 ${ranking.ecoAgentOnlineDays} 天・上傳 ${ranking.manualUploads}',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: 8),
           Text(
-            '${ranking.value.toStringAsFixed(1)} ${metric.unit}',
+            '${ranking.score} 分',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
               color: AppColors.starbucksGreen,
               fontWeight: FontWeight.w600,

@@ -38,6 +38,17 @@ class WalletState {
       )
       .fold(0, (sum, t) => sum + t.points);
 
+  /// [now] 當天已領取的分享獎勵次數
+  int shareRewardsOnDay(DateTime now) => transactions
+      .where(
+        (t) =>
+            t.source == PointsSource.share &&
+            t.createdAt.year == now.year &&
+            t.createdAt.month == now.month &&
+            t.createdAt.day == now.day,
+      )
+      .length;
+
   WalletState copyWith({
     int? points,
     int? carbonCoins,
@@ -131,6 +142,20 @@ class WalletNotifier extends Notifier<WalletState> {
       description: '點數換碳幣',
     );
     return true;
+  }
+
+  /// 分享後發點數；已達每日上限時回傳 0 且不變動，否則回傳獲得的點數
+  int rewardShare() {
+    final config = ref.read(gamificationConfigProvider);
+    if (state.shareRewardsOnDay(DateTime.now()) >= config.shareDailyLimit) {
+      return 0;
+    }
+    _record(
+      points: config.sharePoints,
+      source: PointsSource.share,
+      description: '分享參與卡片',
+    );
+    return config.sharePoints;
   }
 
   /// 直接發放碳幣（例如月結算依參與量發放），不經點數
