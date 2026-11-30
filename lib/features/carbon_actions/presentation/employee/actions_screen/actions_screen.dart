@@ -4,6 +4,7 @@ import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/features/gamification/presentation/employee/creature_tab/creature_tab.dart';
 import 'package:eco_sensing_app/features/gamification/presentation/employee/shop_tab/shop_tab.dart';
+import 'package:eco_sensing_app/features/gamification/presentation/employee/shared/widgets/demo_data_badge.dart';
 import 'widgets/gamification_summary_card.dart';
 import 'widgets/task_tab.dart';
 
@@ -71,12 +72,22 @@ class _Header extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           decoration: AppDecorations.featureBand(),
-          child: Text(
-            'i減碳',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: AppColors.white,
-              fontWeight: FontWeight.w600,
-            ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'i減碳',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: DemoDataBadge(onDark: true),
+              ),
+            ],
           ),
         ),
         const Padding(

@@ -6,6 +6,7 @@ import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import '../../../../providers/gamification_config_provider.dart';
 import '../../../../providers/monthly_participation_provider.dart';
 import '../../../../providers/wallet_provider.dart';
+import 'demo_data_badge.dart';
 
 /// 本月結算：顯示各模組參與量與依參與量發放的碳幣，不比較減碳量（2.1 [D2]）
 class RewardCard extends ConsumerWidget {
@@ -89,7 +90,11 @@ class RewardCard extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: DemoDataBadge(),
+              ),
+              const SizedBox(height: 12),
               _ScoreSummary(score: score, participation: p),
               const SizedBox(height: 20),
               Text(
