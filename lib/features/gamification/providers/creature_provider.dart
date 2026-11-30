@@ -39,6 +39,7 @@ class CreatureNotifier extends Notifier<CreatureState> {
           rarity: CreatureRarity.common,
           level: 4,
           lastCollectedAt: now.subtract(const Duration(hours: 3)),
+          outfitItemId: 'outfit_top_hat',
         ),
         Creature(
           id: 'hedgehog',
@@ -73,6 +74,10 @@ class CreatureNotifier extends Notifier<CreatureState> {
         pointsPerHour: pointsPerHourOf(creature),
         capHours: _config.creatureOfflineCapHours,
       );
+
+  /// 是否已達離線累積上限（到上限即停止累積）
+  bool isFullOf(Creature creature, DateTime now) =>
+      creature.isFull(now: now, capHours: _config.creatureOfflineCapHours);
 
   /// 升到下一級所需點數
   int upgradeCostOf(Creature creature) =>

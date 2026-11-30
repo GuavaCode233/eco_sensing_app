@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
+import 'package:eco_sensing_app/features/gamification/presentation/employee/creature_tab/creature_tab.dart';
 import 'widgets/gamification_summary_card.dart';
 import 'widgets/task_tab.dart';
 
@@ -48,7 +49,7 @@ class IReduceCarbonPage extends StatelessWidget {
                   children: [
                     TaskTab(),
                     _ComingSoonTab(icon: '🛍️', label: '商店'),
-                    _ComingSoonTab(icon: '🌱', label: '小生物'),
+                    CreatureTab(),
                   ],
                 ),
               ),
@@ -119,7 +120,7 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
       tabBar != oldDelegate.tabBar;
 }
 
-/// 商店（P4）與小生物（P3）分頁完成前的佔位
+/// 商店分頁（P4）完成前的佔位
 class _ComingSoonTab extends StatelessWidget {
   const _ComingSoonTab({required this.icon, required this.label});
 

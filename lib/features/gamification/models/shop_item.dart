@@ -41,3 +41,30 @@ class ShopItem {
     );
   }
 }
+
+/// 小生物服裝目錄（示意品項；P4 商店沿用並擴充）
+const kCreatureOutfits = [
+  ShopItem(
+    id: 'outfit_top_hat',
+    category: ShopItemCategory.creatureOutfit,
+    name: '紳士帽',
+    emoji: '🎩',
+    price: 300,
+  ),
+  ShopItem(
+    id: 'outfit_scarf',
+    category: ShopItemCategory.creatureOutfit,
+    name: '暖暖圍巾',
+    emoji: '🧣',
+    price: 200,
+  ),
+];
+
+/// 服裝 id 對應的 emoji；未裝備或查無品項時回傳 null
+String? creatureOutfitEmoji(String? outfitItemId) {
+  if (outfitItemId == null) return null;
+  for (final item in kCreatureOutfits) {
+    if (item.id == outfitItemId) return item.emoji;
+  }
+  return null;
+}

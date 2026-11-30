@@ -35,7 +35,7 @@ void main() {
 
     await tester.tap(find.text('小生物'));
     await settle(tester);
-    expect(find.text('小生物分頁建置中'), findsOneWidget);
+    expect(find.text('累積產出'), findsOneWidget);
 
     // 回任務分頁並往下捲，TabBar 應保持釘選
     await tester.tap(find.text('任務'));

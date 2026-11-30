@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/core/widgets/app_card.dart';
+import 'package:eco_sensing_app/features/gamification/models/shop_item.dart';
 import 'package:eco_sensing_app/features/gamification/presentation/employee/shared/widgets/creature_avatar.dart';
 import 'package:eco_sensing_app/features/gamification/presentation/employee/shared/widgets/reward_card.dart';
 import 'package:eco_sensing_app/features/gamification/providers/creature_provider.dart';
@@ -33,6 +34,7 @@ class GamificationSummaryCard extends ConsumerWidget {
             children: [
               CreatureAvatar(
                 emoji: creature.stageEmoji,
+                accessoryEmoji: creatureOutfitEmoji(creature.outfitItemId),
                 size: 44,
                 backgroundColor: AppColors.greenLight,
               ),
