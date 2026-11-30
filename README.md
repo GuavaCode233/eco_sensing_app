@@ -8,12 +8,23 @@
 
 > **結合「數位與綠色雙軸轉型」，為企業打造的非侵入式範疇三碳盤查與員工減碳行為激勵 App。**
 
-本 Repository 為 Eco-Sensing 系統的**員工端 Flutter App**。後端（FastAPI）、企業端 Web 後台（Vue 3）、Eco-Agent（Go）與智慧垃圾桶（樹莓派）位於其他 Repository。
+本 Repository 為 Eco-Sensing 系統的**員工端 Flutter App**，其他元件見下方「相關 Repository」。
+
+## 🔗 相關 Repository (Related Repositories)
+
+| Repository | 內容 |
+|------------|------|
+| **eco_sensing_app**（本 Repo） | 員工端 Flutter App |
+| [eco_sensing_backend](https://github.com/UIE47061/eco_sensing_backend) | 後端 API（FastAPI + Supabase）：身份認證、碳排運算引擎、各模組資料端點 |
+| [eco-agent](https://github.com/GuavaCode233/eco-agent) | Eco-Agent 桌面代理程式（Go）：收集電腦、印表機、雲端儲存用量並上傳 |
+
+> 各 Repository 的 README 未必與最新進度同步，系統規格以本 Repo 的 [專案 Context 文件](docs/Eco-Sensing_專案context文件_v35.md) 為準。
 
 ---
 
 ## 📑 目錄
 
+- [相關 Repository](#-相關-repository-related-repositories)
 - [專案背景與痛點](#-專案背景與痛點-background--motivation)
 - [研究與開發目標](#-研究與開發目標-core-objectives)
 - [系統架構](#-系統架構-system-overview)
