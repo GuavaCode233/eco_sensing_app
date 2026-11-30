@@ -6,6 +6,8 @@ import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/core/utils/auth_storage.dart';
 import 'package:eco_sensing_app/features/auth/login_screen.dart';
 import 'package:eco_sensing_app/features/device_binding/presentation/my_devices_page.dart';
+import 'package:eco_sensing_app/features/gamification/providers/gamification_config_provider.dart';
+import 'package:eco_sensing_app/features/gamification/providers/wallet_provider.dart';
 import '../../../../providers/current_user_provider.dart';
 
 class SettingsTab extends ConsumerStatefulWidget {
@@ -157,13 +159,10 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
               _buildActionTile(
                 icon: Icons.share_outlined,
                 iconColor: SettingsTab._settingsGreen,
-                title: '分享我的碳排檔案',
-                subtitle: '產生分享連結給同事查看',
-                onTap: () {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('分享連結已複製到剪貼簿')));
-                },
+                title: '分享我的參與卡片',
+                subtitle:
+                    '分享參與成就給同事，每次 +${ref.read(gamificationConfigProvider).sharePoints} 點（每日上限）',
+                onTap: _share,
               ),
               const _SectionDivider(),
               _buildActionTile(
@@ -369,6 +368,24 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
     );
+  }
+
+  /// 分享後發點數，每日有次數上限（1.7「二、點數取得」）
+  void _share() {
+    final config = ref.read(gamificationConfigProvider);
+    final earned = ref.read(walletProvider.notifier).rewardShare();
+    final used = ref.read(walletProvider).shareRewardsOnDay(DateTime.now());
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            earned > 0
+                ? '分享連結已複製到剪貼簿，+$earned 點（今日 $used/${config.shareDailyLimit}）'
+                : '分享連結已複製到剪貼簿。今日分享獎勵已達上限 ${config.shareDailyLimit} 次',
+          ),
+        ),
+      );
   }
 
   void _showLanguageSheet() {

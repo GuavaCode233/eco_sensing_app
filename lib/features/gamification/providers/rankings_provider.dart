@@ -1,53 +1,23 @@
+import 'package:eco_sensing_app/features/user/providers/current_user_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/ranking_entry.dart';
-
-/// 各部門的動態指標說明
-enum DepartmentMetric {
-  businessTravel('差旅減碳量', 'kg'),
-  powerSaving('用電節省量', 'kWh'),
-  paperReduction('用紙減少量', '張'),
-  wasteReduction('廢棄物減量', 'kg'),
-  vehicleCarbon('車輛碳減量', 'kg');
-
-  final String label;
-  final String unit;
-
-  const DepartmentMetric(this.label, this.unit);
-}
+import 'gamification_config_provider.dart';
+import 'monthly_participation_provider.dart';
 
 /// 部門清單
 const departments = ['業務部', '研發部', '人資部', '行銷部', '物流部'];
 
-/// 獲取指定部門的指標類型
-DepartmentMetric getDepartmentMetric(String department) {
-  switch (department) {
-    case '業務部':
-      return DepartmentMetric.businessTravel;
-    case '研發部':
-      return DepartmentMetric.powerSaving;
-    case '人資部':
-      return DepartmentMetric.paperReduction;
-    case '行銷部':
-      return DepartmentMetric.wasteReduction;
-    case '物流部':
-      return DepartmentMetric.vehicleCarbon;
-    default:
-      return DepartmentMetric.businessTravel;
-  }
-}
-
 /// 當前選中的部門 provider
 final selectedDepartmentProvider =
-    NotifierProvider<SelectedDepartmentNotifier, String>(() {
-      return SelectedDepartmentNotifier();
-    });
+    NotifierProvider<SelectedDepartmentNotifier, String>(
+      SelectedDepartmentNotifier.new,
+    );
 
 /// 部門選擇狀態管理器
 class SelectedDepartmentNotifier extends Notifier<String> {
   @override
-  String build() {
-    return '業務部'; // 預設選擇業務部
-  }
+  String build() => '業務部'; // 預設選擇業務部
 
   /// 切換部門
   void selectDepartment(String department) {
@@ -57,179 +27,95 @@ class SelectedDepartmentNotifier extends Notifier<String> {
   }
 }
 
-/// 各部門排行榜數據 provider
+/// 同事的本月參與量（模擬資料）：(姓名, 頭像字, 歸戶筆數, 在線天數, 手動上傳)
+const _colleagues = <String, List<(String, String, int, int, int)>>{
+  '業務部': [
+    ('林佑佑', 'U1', 22, 15, 4),
+    ('張阿純', 'CH', 20, 14, 2),
+    ('林波妞', 'PN', 15, 10, 2),
+    ('王小明', 'WX', 10, 9, 1),
+  ],
+  '研發部': [
+    ('李騰宇', 'LT', 19, 20, 1),
+    ('張三豐', 'ZS', 14, 13, 3),
+    ('吳建宏', 'WJ', 9, 11, 0),
+  ],
+  '人資部': [
+    ('劉詩語', 'LS', 16, 18, 8),
+    ('陳美玲', 'CM', 12, 15, 5),
+    ('黃志明', 'HZ', 8, 10, 4),
+  ],
+  '行銷部': [
+    ('郭曉曼', 'GX', 25, 16, 3),
+    ('余品樂', 'YP', 11, 12, 2),
+    ('蔡依婷', 'CY', 7, 8, 1),
+  ],
+  '物流部': [
+    ('保安東', 'BA', 17, 19, 2),
+    ('黎家樂', 'LJ', 15, 14, 4),
+    ('周子豪', 'ZH', 10, 9, 2),
+  ],
+};
+
+/// 各部門排行（依綜合參與分排序）。
+///
+/// 目前使用者的參與量取自 [monthlyParticipationProvider]，完成任務後排名會跟著變。
+/// 直接 watch 來源 provider、不串接衍生 provider（見 projectedMonthlyCarbonCoinsProvider 說明）。
 final departmentRankingsProvider = Provider.family<List<RankingEntry>, String>((
   ref,
   department,
 ) {
-  // 模擬數據：基於不同部門生成排行
-  return _generateMockRankings(department);
+  final config = ref.watch(gamificationConfigProvider);
+  final me = ref.watch(monthlyParticipationProvider);
+
+  final raw = <(String, String, int, int, int, bool)>[
+    for (final c in _colleagues[department] ?? const [])
+      (c.$1, c.$2, c.$3, c.$4, c.$5, false),
+    (
+      ref.watch(currentUserProvider.select((u) => u.displayName)),
+      currentUserAvatarInitials,
+      me.attributions,
+      me.ecoAgentOnlineDays,
+      me.manualUploads,
+      true,
+    ),
+  ];
+
+  int scoreOf((String, String, int, int, int, bool) r) =>
+      config.participationScore(
+        attributions: r.$3,
+        ecoAgentOnlineDays: r.$4,
+        manualUploads: r.$5,
+      );
+
+  // 同分時目前使用者排在後面，避免示意資料看起來偏袒自己
+  raw.sort((a, b) {
+    final byScore = scoreOf(b).compareTo(scoreOf(a));
+    if (byScore != 0) return byScore;
+    return (a.$6 ? 1 : 0).compareTo(b.$6 ? 1 : 0);
+  });
+
+  return [
+    for (var i = 0; i < raw.length; i++)
+      RankingEntry(
+        rank: i + 1,
+        name: raw[i].$1,
+        department: department,
+        avatarInitials: raw[i].$2,
+        attributions: raw[i].$3,
+        ecoAgentOnlineDays: raw[i].$4,
+        manualUploads: raw[i].$5,
+        score: scoreOf(raw[i]),
+        medal: i < 3 ? i + 1 : null,
+        isCurrentUser: raw[i].$6,
+      ),
+  ];
 });
 
-/// 生成模擬排行數據
-List<RankingEntry> _generateMockRankings(String department) {
-  final mockData = {
-    '業務部': [
-      RankingEntry(
-        rank: 1,
-        name: '陳大同',
-        department: '業務部',
-        value: 18.4,
-        avatarInitials: 'CD',
-        medal: 1,
-      ),
-      RankingEntry(
-        rank: 2,
-        name: '李美玲',
-        department: '業務部',
-        value: 16.2,
-        avatarInitials: 'LM',
-        medal: 2,
-      ),
-      RankingEntry(
-        rank: 3,
-        name: '王小明',
-        department: '業務部',
-        value: 14.8,
-        avatarInitials: '王',
-        medal: 3,
-        isCurrentUser: true,
-      ),
-      RankingEntry(
-        rank: 4,
-        name: '張偉',
-        department: '業務部',
-        value: 11.2,
-        avatarInitials: 'ZW',
-      ),
-      RankingEntry(
-        rank: 5,
-        name: '林麗華',
-        department: '業務部',
-        value: 9.7,
-        avatarInitials: 'LL',
-      ),
-    ],
-    '研發部': [
-      RankingEntry(
-        rank: 1,
-        name: '李騰宇',
-        department: '研發部',
-        value: 128.5,
-        avatarInitials: 'LT',
-        medal: 1,
-      ),
-      RankingEntry(
-        rank: 2,
-        name: '王小明',
-        department: '研發部',
-        value: 115.2,
-        avatarInitials: 'WX',
-        medal: 2,
-        isCurrentUser: true,
-      ),
-      RankingEntry(
-        rank: 3,
-        name: '張三豐',
-        department: '研發部',
-        value: 102.8,
-        avatarInitials: 'ZS',
-        medal: 3,
-      ),
-    ],
-    '人資部': [
-      RankingEntry(
-        rank: 1,
-        name: '劉詩語',
-        department: '人資部',
-        value: 245.0,
-        avatarInitials: 'LS',
-        medal: 1,
-      ),
-      RankingEntry(
-        rank: 2,
-        name: '王小明',
-        department: '人資部',
-        value: 198.3,
-        avatarInitials: 'WX',
-        medal: 2,
-        isCurrentUser: true,
-      ),
-      RankingEntry(
-        rank: 3,
-        name: '陳美玲',
-        department: '人資部',
-        value: 175.6,
-        avatarInitials: 'CM',
-        medal: 3,
-      ),
-    ],
-    '行銷部': [
-      RankingEntry(
-        rank: 1,
-        name: '郭曉曼',
-        department: '行銷部',
-        value: 8.5,
-        avatarInitials: 'GX',
-        medal: 1,
-      ),
-      RankingEntry(
-        rank: 2,
-        name: '王小明',
-        department: '行銷部',
-        value: 6.2,
-        avatarInitials: 'WX',
-        medal: 2,
-        isCurrentUser: true,
-      ),
-      RankingEntry(
-        rank: 3,
-        name: '余品樂',
-        department: '行銷部',
-        value: 5.1,
-        avatarInitials: 'YP',
-        medal: 3,
-      ),
-    ],
-    '物流部': [
-      RankingEntry(
-        rank: 1,
-        name: '保安東',
-        department: '物流部',
-        value: 32.6,
-        avatarInitials: 'BA',
-        medal: 1,
-      ),
-      RankingEntry(
-        rank: 2,
-        name: '王小明',
-        department: '物流部',
-        value: 28.4,
-        avatarInitials: 'WX',
-        medal: 2,
-        isCurrentUser: true,
-      ),
-      RankingEntry(
-        rank: 3,
-        name: '黎家樂',
-        department: '物流部',
-        value: 25.7,
-        avatarInitials: 'LJ',
-        medal: 3,
-      ),
-    ],
-  };
-
-  return mockData[department] ?? [];
-}
-
-/// 當前用戶在選定部門的排名 provider
-final currentUserRankingProvider = Provider<RankingEntry?>((ref) {
-  final department = ref.watch(selectedDepartmentProvider);
-  final rankings = ref.watch(departmentRankingsProvider(department));
-  try {
-    return rankings.firstWhere((entry) => entry.isCurrentUser);
-  } catch (_) {
-    return null;
+/// 從排行中找出目前使用者；不另設衍生 provider，避免 Riverpod 3 的 build 期間刷新
+RankingEntry? currentUserIn(List<RankingEntry> rankings) {
+  for (final entry in rankings) {
+    if (entry.isCurrentUser) return entry;
   }
-});
+  return null;
+}

@@ -13,7 +13,6 @@ class LeaderboardPodium extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final department = ref.watch(selectedDepartmentProvider);
     final rankings = ref.watch(departmentRankingsProvider(department));
-    final metric = getDepartmentMetric(department);
 
     final topThree = rankings.where((e) => e.rank <= 3).toList()
       ..sort((a, b) => a.rank.compareTo(b.rank));
@@ -32,7 +31,6 @@ class LeaderboardPodium extends ConsumerWidget {
           Expanded(
             child: _PodiumSlot(
               entry: second,
-              metric: metric,
               podiumHeight: 72,
               accentColor: AppColors.silver,
             ),
@@ -41,7 +39,6 @@ class LeaderboardPodium extends ConsumerWidget {
           Expanded(
             child: _PodiumSlot(
               entry: first,
-              metric: metric,
               podiumHeight: 96,
               accentColor: AppColors.gold,
               isWinner: true,
@@ -51,7 +48,6 @@ class LeaderboardPodium extends ConsumerWidget {
           Expanded(
             child: _PodiumSlot(
               entry: third,
-              metric: metric,
               podiumHeight: 56,
               accentColor: AppColors.bronze,
             ),
@@ -65,14 +61,12 @@ class LeaderboardPodium extends ConsumerWidget {
 class _PodiumSlot extends StatelessWidget {
   const _PodiumSlot({
     required this.entry,
-    required this.metric,
     required this.podiumHeight,
     required this.accentColor,
     this.isWinner = false,
   });
 
   final RankingEntry entry;
-  final DepartmentMetric metric;
   final double podiumHeight;
   final Color accentColor;
   final bool isWinner;
@@ -94,13 +88,13 @@ class _PodiumSlot extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 4),
         Text(
-          '${entry.value.toStringAsFixed(1)} ${metric.unit}',
+          '${entry.score} 分',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: AppColors.starbucksGreen,

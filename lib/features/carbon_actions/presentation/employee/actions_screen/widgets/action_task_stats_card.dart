@@ -6,14 +6,13 @@ import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/core/widgets/app_card.dart';
 import 'package:eco_sensing_app/features/carbon_actions/providers/action_tasks_provider.dart';
 
+/// 任務分頁統計：回饋綁參與（2.1 [D2]），不顯示減碳量
 class ActionTaskStatsCard extends ConsumerWidget {
   const ActionTaskStatsCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(actionTaskStatsProvider);
-    final goalProgress = ref.watch(monthlyCo2GoalProgressProvider);
-    final percent = (goalProgress.progress * 100).round();
 
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -23,28 +22,19 @@ class ActionTaskStatsCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _StatItem(
-                  label: '已完成',
-                  value: '${stats.completedCount}',
-                  icon: Icons.check_circle_outline,
+                  label: '本月參與次數',
+                  value: '${stats.monthlyParticipations}',
+                  icon: Icons.how_to_reg_outlined,
                   color: AppColors.greenAccent,
                 ),
               ),
-              _divider(),
+              Container(width: 1, height: 44, color: AppColors.ceramic),
               Expanded(
                 child: _StatItem(
-                  label: 'EXP 獲得',
-                  value: '${stats.totalExp}',
-                  icon: Icons.local_fire_department_outlined,
+                  label: '本月獲得點數',
+                  value: '${stats.monthlyPointsEarned}',
+                  icon: Icons.stars_rounded,
                   color: AppColors.gold,
-                ),
-              ),
-              _divider(),
-              Expanded(
-                child: _StatItem(
-                  label: 'kg CO₂ 減少',
-                  value: stats.totalCo2Kg.toStringAsFixed(1),
-                  icon: Icons.eco_outlined,
-                  color: AppColors.starbucksGreen,
                 ),
               ),
             ],
@@ -56,13 +46,13 @@ class ActionTaskStatsCard extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '本月減碳目標',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                '今日任務',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               Text(
-                '${goalProgress.currentKg.toStringAsFixed(0)} / ${goalProgress.goalKg.toInt()} kg',
+                '${stats.completedToday} / ${stats.totalTasks}',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: AppColors.starbucksGreen,
                   fontWeight: FontWeight.w600,
@@ -74,7 +64,7 @@ class ActionTaskStatsCard extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDecorations.pillRadius),
             child: LinearProgressIndicator(
-              value: goalProgress.progress,
+              value: stats.todayProgress,
               minHeight: 8,
               backgroundColor: AppColors.ceramic,
               valueColor: const AlwaysStoppedAnimation<Color>(
@@ -82,26 +72,8 @@ class ActionTaskStatsCard extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '已達成 $percent%，還差 ${goalProgress.remainingKg.toStringAsFixed(0)} kg',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _divider() {
-    return Container(
-      width: 1,
-      height: 44,
-      color: AppColors.ceramic,
     );
   }
 }

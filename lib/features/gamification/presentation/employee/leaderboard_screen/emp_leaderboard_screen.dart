@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
+import '../shared/widgets/demo_data_badge.dart';
 import 'widgets/department_selector.dart';
 import 'widgets/leaderboard_header.dart';
 import 'widgets/leaderboard_podium.dart';
@@ -16,9 +17,8 @@ class LeaderboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bottomInset = MediaQuery.of(context).padding.bottom +
-        kBottomNavigationBarHeight +
-        24;
+    final bottomInset =
+        MediaQuery.of(context).padding.bottom + kBottomNavigationBarHeight + 24;
 
     return Scaffold(
       backgroundColor: AppColors.neutralWarm,
@@ -38,16 +38,27 @@ class LeaderboardPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '部門排行榜',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '部門排行榜',
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const Spacer(),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: DemoDataBadge(onDark: true),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '與同事一起競逐減碳排名',
+                    '與同事一起提升參與',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.white.withValues(alpha: 0.78),
                     ),

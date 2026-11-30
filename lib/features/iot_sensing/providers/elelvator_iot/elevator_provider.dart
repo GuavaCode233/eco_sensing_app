@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../user/providers/current_user_provider.dart';
 
 /// 電梯碳排 provider
 
@@ -20,15 +19,8 @@ class ElevatorNotifier extends Notifier<ElevatorState> {
       // 第一次掃描，記錄進入的樓層
       state = ElevatorState(entryFloor: currentScannedFloor);
     } else {
-      // 已經有進入樓層，這次掃描是離開，計算碳排並重置狀態
-      int floorsTraveled = (currentScannedFloor - state.entryFloor!).abs();
-
-      // TODO: 商業邏輯：計算電梯使用碳排，並給予獎勵
-      if (floorsTraveled > 0) {
-        ref.read(currentUserProvider.notifier).addRewards(exp: 10, coins: 5);
-      }
-      
-      // 重製狀態
+      // 已經有進入樓層，這次掃描是離開，重置狀態。
+      // 電梯模組 v31 停用（context 4.3 [D6]），不發放任何 EXP／點數。
       state = ElevatorState(entryFloor: null);
     }
   }
