@@ -460,6 +460,12 @@ class _AchievementsTabState extends ConsumerState<AchievementsTab>
       'ac_unit': Icons.ac_unit,
       'restaurant': Icons.restaurant,
       'description': Icons.description,
+      'receipt_long': Icons.receipt_long,
+      'video_call': Icons.video_call,
+      'nfc': Icons.nfc,
+      'fact_check': Icons.fact_check,
+      'bedtime': Icons.bedtime,
+      'cloud_off': Icons.cloud_off,
     };
     return iconMap[iconName] ?? Icons.star;
   }

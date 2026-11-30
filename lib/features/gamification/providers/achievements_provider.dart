@@ -84,6 +84,57 @@ final allAchievementsProvider = Provider<List<Achievement>>((ref) {
       earned: true,
       displayed: true,
     ),
+    // 4.1 商務差旅碳核算
+    Achievement(
+      id: 11,
+      icon: 'receipt_long',
+      title: '差旅登錄達人',
+      description: '報帳時掃描差旅單據 10 次',
+      earned: true,
+      displayed: false,
+    ),
+    Achievement(
+      id: 12,
+      icon: 'video_call',
+      title: '線上會議先鋒',
+      description: '以線上會議取代出差 5 次',
+      earned: false,
+      displayed: false,
+    ),
+    // 4.2 辦公室廢棄物辨識
+    Achievement(
+      id: 13,
+      icon: 'nfc',
+      title: '感應投遞常客',
+      description: '感應垃圾桶 NFC 歸戶投遞 30 次',
+      earned: true,
+      displayed: false,
+    ),
+    Achievement(
+      id: 14,
+      icon: 'fact_check',
+      title: '零誤投分類王',
+      description: '連續正確分類投遞 20 次',
+      earned: false,
+      displayed: false,
+    ),
+    // 4.4 數位能耗監測 Eco-Agent
+    Achievement(
+      id: 15,
+      icon: 'bedtime',
+      title: '離座休眠守護者',
+      description: '離座讓電腦休眠、每日閒置時數達標 14 次',
+      earned: false,
+      displayed: false,
+    ),
+    Achievement(
+      id: 16,
+      icon: 'cloud_off',
+      title: '雲端斷捨離',
+      description: '清空雲端硬碟垃圾桶 3 次',
+      earned: true,
+      displayed: true,
+    ),
   ];
 });
 
