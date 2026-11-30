@@ -29,10 +29,10 @@ class SelectedDepartmentNotifier extends Notifier<String> {
 /// 同事的本月參與量（模擬資料）：(姓名, 頭像字, 歸戶筆數, 在線天數, 手動上傳)
 const _colleagues = <String, List<(String, String, int, int, int)>>{
   '業務部': [
-    ('陳大同', 'CD', 22, 15, 4),
-    ('李美玲', 'LM', 20, 14, 2),
-    ('張偉', 'ZW', 15, 10, 2),
-    ('林麗華', 'LL', 10, 9, 1),
+    ('林佑佑', 'U1', 22, 15, 4),
+    ('張阿純', 'CH', 20, 14, 2),
+    ('林波妞', 'PN', 15, 10, 2),
+    ('林芭樂', 'GU', 10, 9, 1),
   ],
   '研發部': [
     ('李騰宇', 'LT', 19, 20, 1),
