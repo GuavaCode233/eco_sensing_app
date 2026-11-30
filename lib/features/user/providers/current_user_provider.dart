@@ -4,11 +4,14 @@ import 'package:eco_sensing_app/features/gamification/providers/wallet_provider.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user_profile.dart';
 
+/// 目前使用者頭像顯示的字（暫時資料，個人頁 header 與排行榜共用）
+const currentUserAvatarInitials = 'GU';
+
 UserProfile _initialUser() => UserProfile(
-  displayName: '王小明',
-  name: '王小明',
-  account: 'wangxm',
-  email: 'wangxm@example.com',
+  displayName: '林芭樂',
+  name: '林芭樂',
+  account: 'guava',
+  email: 'guava@test.local',
   phone: '0912-345-678',
   company: 'TanAI Green Solutions',
   department: '業務部',

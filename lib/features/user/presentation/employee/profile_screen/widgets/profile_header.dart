@@ -10,11 +10,6 @@ import '../../../../providers/current_user_provider.dart';
 class ProfileHeader extends ConsumerWidget {
   const ProfileHeader({super.key});
 
-  String _initials(String name) {
-    if (name.isEmpty) return '?';
-    return name.substring(0, 1);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
@@ -38,7 +33,7 @@ class ProfileHeader extends ConsumerWidget {
             ),
             alignment: Alignment.center,
             child: Text(
-              _initials(user.displayName),
+              currentUserAvatarInitials,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: AppColors.white,
                 fontWeight: FontWeight.w700,

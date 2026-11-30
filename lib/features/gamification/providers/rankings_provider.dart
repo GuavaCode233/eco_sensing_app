@@ -1,3 +1,4 @@
+import 'package:eco_sensing_app/features/user/providers/current_user_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/ranking_entry.dart';
@@ -32,7 +33,7 @@ const _colleagues = <String, List<(String, String, int, int, int)>>{
     ('林佑佑', 'U1', 22, 15, 4),
     ('張阿純', 'CH', 20, 14, 2),
     ('林波妞', 'PN', 15, 10, 2),
-    ('林芭樂', 'GU', 10, 9, 1),
+    ('王小明', 'WX', 10, 9, 1),
   ],
   '研發部': [
     ('李騰宇', 'LT', 19, 20, 1),
@@ -71,8 +72,8 @@ final departmentRankingsProvider = Provider.family<List<RankingEntry>, String>((
     for (final c in _colleagues[department] ?? const [])
       (c.$1, c.$2, c.$3, c.$4, c.$5, false),
     (
-      '王小明',
-      '王',
+      ref.watch(currentUserProvider.select((u) => u.displayName)),
+      currentUserAvatarInitials,
       me.attributions,
       me.ecoAgentOnlineDays,
       me.manualUploads,
