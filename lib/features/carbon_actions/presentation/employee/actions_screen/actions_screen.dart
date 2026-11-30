@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/features/gamification/presentation/employee/creature_tab/creature_tab.dart';
+import 'package:eco_sensing_app/features/gamification/presentation/employee/shop_tab/shop_tab.dart';
 import 'widgets/gamification_summary_card.dart';
 import 'widgets/task_tab.dart';
 
@@ -46,11 +47,7 @@ class IReduceCarbonPage extends StatelessWidget {
                   ),
                 ],
                 body: const TabBarView(
-                  children: [
-                    TaskTab(),
-                    _ComingSoonTab(icon: '🛍️', label: '商店'),
-                    CreatureTab(),
-                  ],
+                  children: [TaskTab(), ShopTab(), CreatureTab()],
                 ),
               ),
             ),
@@ -118,26 +115,4 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(_TabBarDelegate oldDelegate) =>
       tabBar != oldDelegate.tabBar;
-}
-
-/// 商店分頁（P4）完成前的佔位
-class _ComingSoonTab extends StatelessWidget {
-  const _ComingSoonTab({required this.icon, required this.label});
-
-  final String icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 48)),
-          const SizedBox(height: 12),
-          Text('$label分頁建置中', style: Theme.of(context).textTheme.titleMedium),
-        ],
-      ),
-    );
-  }
 }

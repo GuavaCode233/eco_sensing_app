@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
 import 'package:eco_sensing_app/core/widgets/app_card.dart';
+import 'package:eco_sensing_app/features/gamification/presentation/employee/shared/widgets/framed_avatar.dart';
 import 'package:eco_sensing_app/features/gamification/providers/wallet_provider.dart';
 import '../../../../user/providers/current_user_provider.dart';
 
@@ -23,16 +24,18 @@ class DashboardHeader extends ConsumerWidget {
           Expanded(
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.greenLight,
-                  ),
-                  child: const Icon(
-                    Icons.person_outline,
-                    size: 28,
-                    color: AppColors.starbucksGreen,
+                FramedAvatar(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.greenLight,
+                    ),
+                    child: const Icon(
+                      Icons.person_outline,
+                      size: 28,
+                      color: AppColors.starbucksGreen,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),

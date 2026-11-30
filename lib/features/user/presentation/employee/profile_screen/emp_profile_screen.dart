@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:eco_sensing_app/core/theme/app_colors.dart';
 import 'package:eco_sensing_app/core/theme/app_decorations.dart';
+import 'package:eco_sensing_app/features/gamification/providers/shop_provider.dart';
 import 'widgets/achievements_tab.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/profile_info_tab.dart';
@@ -34,6 +35,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 
   @override
   Widget build(BuildContext context) {
+    // 商店購買的個人卡片樣式套用在上方卡片
+    final cardStyle = ref.watch(equippedProfileCardProvider);
+
     return Scaffold(
       backgroundColor: AppColors.neutralWarm,
       body: Column(
@@ -47,7 +51,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
               top: MediaQuery.of(context).padding.top + 20,
               bottom: 24,
             ),
-            decoration: AppDecorations.featureBand(),
+            decoration: AppDecorations.featureBand(
+              colors: cardStyle == null
+                  ? null
+                  : [for (final c in cardStyle.colors) Color(c)],
+            ),
             child: const ProfileHeader(),
           ),
           Padding(

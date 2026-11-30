@@ -31,7 +31,7 @@ void main() {
 
     await tester.tap(find.text('商店'));
     await settle(tester);
-    expect(find.text('商店分頁建置中'), findsOneWidget);
+    expect(find.text('外觀道具'), findsOneWidget);
 
     await tester.tap(find.text('小生物'));
     await settle(tester);
